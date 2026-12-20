@@ -1,5 +1,5 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!icon-192\\.png|icon-512\\.png|manifest\\.json|sw\\.js|assets/).*)", "destination": "/index.html" }
   ]
 }
