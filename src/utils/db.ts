@@ -13,6 +13,9 @@ export const openDB = (): Promise<IDBDatabase> => {
       if (!db.objectStoreNames.contains('questions')) {
         db.createObjectStore('questions', { keyPath: 'id' });
       }
+      if (!db.objectStoreNames.contains('blackbook')) {
+        db.createObjectStore('blackbook', { keyPath: 'id' });
+      }
       if (!db.objectStoreNames.contains('pdfs')) {
         db.createObjectStore('pdfs', { keyPath: 'id' });
       }
