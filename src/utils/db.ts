@@ -56,3 +56,34 @@ export const getAllFromDB = async (storeName: string): Promise<any[]> => {
     request.onerror = () => reject(request.error);
   });
 };
+
+export const cleanSyntheticPlaceholders = async (): Promise<void> => {
+  try {
+    const db = await openDB();
+    const stores = ['questions', 'blackbook'];
+    for (const storeName of stores) {
+      if (!db.objectStoreNames.contains(storeName)) continue;
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const req = store.openCursor();
+        req.onsuccess = (e) => {
+          const cursor = (e.target as IDBRequest).result;
+          if (cursor) {
+            const val = cursor.value;
+            const str = JSON.stringify(val);
+            if (/-Item \d+|Syn-[A-Z]-|Ant-[A-Z]-|গুরুত্বপূর্ণ এসএসসি ও ডব্লিউবিপি পিওয়াইকিউ #/i.test(str)) {
+              cursor.delete();
+            }
+            cursor.continue();
+          } else {
+            resolve();
+          }
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+  } catch (e) {
+    console.error('Error cleaning synthetic placeholders:', e);
+  }
+};
