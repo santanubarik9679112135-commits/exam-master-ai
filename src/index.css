@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+body {
+  font-family: 'Inter', 'Noto Sans Bengali', sans-serif;
+  background-color: #F9F8F4;
+  color: #1E1E1E;
+}
+
+.bengali-text {
+  font-family: 'Noto Sans Bengali', sans-serif;
+}
+
+/* Custom scrollbar for clean UI */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F9F8F4;
+}
+::-webkit-scrollbar-thumb {
+  background: #d1d1c7;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a89e;
+}
