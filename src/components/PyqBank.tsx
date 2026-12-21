@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Sparkles, Search, Bookmark, BookmarkCheck, CheckCircle, 
-  XCircle, AlertCircle, RefreshCw, ArrowLeft 
+  Search, Bookmark, BookmarkCheck, CheckCircle, 
+  XCircle, AlertCircle, RefreshCw 
 } from 'lucide-react';
 import type { Question, ExamType } from '../types';
 import { INITIAL_QUESTIONS } from '../data/pyqData';
+import { SubNavHeader } from './SubNavHeader';
 
 interface PyqBankProps {
   onBack: () => void;
@@ -172,38 +173,27 @@ export const PyqBank: React.FC<PyqBankProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-5 p-4 pb-24 max-w-4xl mx-auto w-full text-left">
-      
-      {/* Top Navigation / Header bar */}
-      <div className="flex items-center justify-between bg-[#FFFFFF] border-2 border-[#1E1E1E] rounded-2xl p-4 shadow-sm">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={onBack}
-            className="p-2 rounded-xl bg-[#F9F8F4] border-2 border-[#1E1E1E] hover:bg-gray-100 transition-colors"
-            title="Back to Dashboard"
-          >
-            <ArrowLeft className="w-5 h-5 text-[#1E1E1E]" />
-          </button>
-          <div>
-            <h2 className="text-lg font-black text-[#1E1E1E] flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-amber-600" />
-              <span>A-to-Z Previous Year Questions (PYQ) Bank</span>
-            </h2>
-            <p className="bengali-text text-xs text-gray-600 font-bold">
-              এসএসসি ও ডব্লিউবিপি পূর্ববর্তী বছরের প্রশ্ন ব্যাংক (এ থেকে জেড)
-            </p>
-          </div>
-        </div>
+    <div className="flex flex-col min-h-screen bg-[#FAF8F5] pb-24">
+      <SubNavHeader
+        title="A-to-Z Previous Year Questions (PYQ) Bank"
+        bengaliTitle="এ থেকে জেড প্রিভিয়াস ইয়ার কোশ্চেন ব্যাংক (এসএসসি ও ডব্লিউবিপি)"
+        onBack={onBack}
+        onHome={onBack}
+        lang={lang}
+        setLang={() => {}}
+      />
 
-        <button
-          onClick={handleLoadMoreAi}
-          disabled={loadingAi}
-          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1E1E1E] text-[#FFFFFF] text-xs font-bold hover:bg-opacity-90 transition-all border-2 border-[#1E1E1E] disabled:opacity-50 shadow-sm"
-        >
-          <RefreshCw className={`w-4 h-4 ${loadingAi ? 'animate-spin' : ''}`} />
-          <span>{loadingAi ? 'Generating...' : 'Load More PYQs (AI)'}</span>
-        </button>
-      </div>
+      <div className="p-4 max-w-4xl mx-auto w-full flex flex-col gap-5">
+        <div className="flex justify-end">
+          <button
+            onClick={handleLoadMoreAi}
+            disabled={loadingAi}
+            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#E5A93C] text-[#1A1A1A] text-xs font-black border-2 border-[#1A1A1A] hover:bg-yellow-400 transition-all disabled:opacity-50 shadow-sm"
+          >
+            <RefreshCw className={`w-4 h-4 ${loadingAi ? 'animate-spin' : ''}`} />
+            <span>{loadingAi ? 'Generating...' : '⚡ Load More PYQs (AI)'}</span>
+          </button>
+        </div>
 
       {aiMessage && (
         <div className="p-3 rounded-xl bg-emerald-50 border-2 border-emerald-600 text-emerald-800 text-xs font-bold flex items-center justify-between">
@@ -406,8 +396,8 @@ export const PyqBank: React.FC<PyqBankProps> = ({
             );
           })
         )}
+        </div>
       </div>
-
     </div>
   );
 };

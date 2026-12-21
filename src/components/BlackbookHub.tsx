@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Sparkles, ArrowLeft, Volume2, Play, Award, ChevronRight, RefreshCw, Layers 
+  ArrowLeft, Volume2, Play, Award, ChevronRight, RefreshCw, Layers 
 } from 'lucide-react';
 import { CATEGORY_LIST, INITIAL_BLACKBOOK_ITEMS, INITIAL_PACKS } from '../data/blackbookData';
 import type { BlackbookItem, PackInfo } from '../data/blackbookData';
 import { saveToDB, getAllFromDB } from '../utils/db';
+import { SubNavHeader } from './SubNavHeader';
 
 interface BlackbookHubProps {
   onBack: () => void;
@@ -638,37 +639,30 @@ export const BlackbookHub: React.FC<BlackbookHubProps> = ({ onBack }) => {
 
   // Chapter and Pack List View (List view with All 25 / New / Seen tabs)
   return (
-    <div className="flex flex-col gap-6 p-4 pb-24 max-w-4xl mx-auto w-full text-left">
-      <div className="flex items-center justify-between bg-[#FFFFFF] border-2 border-[#1E1E1E] rounded-2xl p-5 shadow-sm">
-        <div className="flex items-center gap-3">
-          <button onClick={onBack} className="p-2 rounded-xl bg-[#F9F8F4] border-2 border-[#1E1E1E]">
-            <ArrowLeft className="w-5 h-5 text-[#1E1E1E]" />
-          </button>
-          <div>
-            <h2 className="text-lg font-black text-[#1E1E1E] flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-amber-600" />
-              <span>Full 25-Card Chapters & 4,000+ PYQ Vault</span>
-            </h2>
-            <p className="bengali-text text-xs text-gray-600 font-bold">
-              অটো-সিঙ্ক ফুল ২৫-কার্ড চ্যাপ্টার ও ৪০০০+ পিওয়াইকিউ ভল্ট (ভিসুয়াল অ্যানিমেটেড কার্ড)
-            </p>
-          </div>
-        </div>
+    <div className="flex flex-col min-h-screen bg-[#FAF8F5] pb-24">
+      <SubNavHeader
+        title="Full 25-Card Chapters & 4,000+ PYQ Vault"
+        bengaliTitle="ফুল ২৫-কার্ড চ্যাপ্টার ও পিওয়াইকিউ ভল্ট"
+        onBack={onBack}
+        onHome={onBack}
+        lang="EN"
+        setLang={() => {}}
+      />
 
-        <div className="flex items-center gap-2">
-          <span className="hidden md:inline bg-emerald-100 text-emerald-900 border border-emerald-600 text-[10px] font-black px-2.5 py-1 rounded-xl">
+      <div className="p-4 max-w-4xl mx-auto w-full flex flex-col gap-6">
+        <div className="flex items-center justify-between bg-[#FFFFFF] border-2 border-[#1A1A1A] rounded-2xl p-4 shadow-sm">
+          <span className="text-xs font-black text-emerald-900 bg-emerald-100 border border-emerald-600 px-3 py-1 rounded-xl">
             🔥 Auto-Building Vault: {vaultCount} / 4,000+ PYQs Ready
           </span>
           <button
             onClick={handleSyncAll}
             disabled={loadingSync}
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1E1E1E] text-white text-xs font-bold border-2 border-[#1E1E1E] disabled:opacity-50 shadow-sm"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#E5A93C] text-[#1A1A1A] text-xs font-black border-2 border-[#1A1A1A] hover:bg-yellow-400 disabled:opacity-50 shadow-sm"
           >
-            <RefreshCw className={`w-4 h-4 text-amber-400 ${loadingSync ? 'animate-spin' : ''}`} />
-            <span>{loadingSync ? 'Syncing...' : 'Sync 25 Cards'}</span>
+            <RefreshCw className={`w-4 h-4 ${loadingSync ? 'animate-spin' : ''}`} />
+            <span>{loadingSync ? 'Syncing...' : '⚡ Sync 25 Cards'}</span>
           </button>
         </div>
-      </div>
 
       {syncMsg && (
         <div className="p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-600 text-emerald-950 text-xs font-bold flex items-center justify-between">
@@ -830,6 +824,7 @@ export const BlackbookHub: React.FC<BlackbookHubProps> = ({ onBack }) => {
               <ChevronRight className="w-5 h-5 text-[#1E1E1E]" />
             </div>
           ))}
+        </div>
         </div>
       </div>
     </div>
