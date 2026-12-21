@@ -32,7 +32,14 @@ export function App() {
   });
 
   useEffect(() => {
+    if (window.location.pathname === '/admin') {
+      setShowAdmin(true);
+    }
     const handlePopState = () => {
+      if (window.location.pathname === '/admin') {
+        setShowAdmin(true);
+        return;
+      }
       if (showPyqBank) { setShowPyqBank(false); return; }
       if (showEditorial) { setShowEditorial(false); return; }
       if (showPdfTools) { setShowPdfTools(false); return; }
@@ -44,19 +51,19 @@ export function App() {
   }, [showPyqBank, showEditorial, showPdfTools, showAdmin, activeTab]);
 
   const openPyqBank = () => {
-    window.history.pushState({ modal: 'pyq' }, '');
+    window.history.pushState({ modal: 'pyq' }, '', '/pyq');
     setShowPyqBank(true);
   };
   const openEditorial = () => {
-    window.history.pushState({ modal: 'editorial' }, '');
+    window.history.pushState({ modal: 'editorial' }, '', '/editorial');
     setShowEditorial(true);
   };
   const openPdfTools = () => {
-    window.history.pushState({ modal: 'pdf' }, '');
+    window.history.pushState({ modal: 'pdf' }, '', '/pdf-tools');
     setShowPdfTools(true);
   };
   const openAdmin = () => {
-    window.history.pushState({ modal: 'admin' }, '');
+    window.history.pushState({ modal: 'admin' }, '', '/admin');
     setShowAdmin(true);
   };
 
@@ -65,6 +72,7 @@ export function App() {
     setShowEditorial(false);
     setShowPdfTools(false);
     setShowAdmin(false);
+    window.history.pushState({}, '', '/');
   };
 
   return (

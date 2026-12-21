@@ -68,6 +68,25 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   return (
     <div className="flex flex-col gap-6 p-4 pb-24 max-w-2xl mx-auto w-full text-left">
       
+      {/* Prominent Admin Panel Button Banner */}
+      <div className="bg-[#1E1E1E] border-2 border-amber-400 rounded-2xl p-4 shadow-md flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-amber-400 text-[#1E1E1E] flex items-center justify-center font-black">
+            <Shield className="w-5 h-5" />
+          </div>
+          <div>
+            <h3 className="text-sm font-black text-white">Owner Admin Panel</h3>
+            <p className="bengali-text text-[11px] text-amber-300 font-bold">অ্যাডমিন কন্ট্রোল প্যানেল (পিন: 9679)</p>
+          </div>
+        </div>
+        <button
+          onClick={onOpenAdmin}
+          className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#1E1E1E] text-xs font-black border-2 border-amber-400 shadow-sm transition-all"
+        >
+          Open Admin (PIN 9679) &rarr;
+        </button>
+      </div>
+
       {/* Gold-tinted PRO MEMBER card */}
       <div className="bg-gradient-to-r from-amber-50 to-yellow-100 border-2 border-amber-600 rounded-3xl p-6 shadow-md flex items-center justify-between">
         <div className="flex items-center gap-4">
