@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { BookOpen, ArrowRight, ArrowLeft } from 'lucide-react';
+import { BookOpen, ArrowRight } from 'lucide-react';
 import { BlackbookHub } from './BlackbookHub';
 import { GrammarHub } from './GrammarHub';
+import { PyqTestHub } from './PyqTestHub';
+import { SubNavHeader } from './SubNavHeader';
 import { COMPREHENSION_SETS } from '../data/studyData';
 
 interface StudyBookTabProps {
@@ -23,19 +25,19 @@ export const StudyBookTab: React.FC<StudyBookTabProps> = ({
 
   if (subTab === 'comprehension') {
     return (
-      <div className="flex flex-col gap-5 p-4 pb-24 max-w-4xl mx-auto w-full text-left">
-        <div className="flex items-center gap-3 bg-[#FFFFFF] border-2 border-[#1A1A1A] rounded-2xl p-4 shadow-sm">
-          <button onClick={() => setSubTab('main')} className="p-2 rounded-xl bg-[#FAF8F5] border-2 border-[#1A1A1A]">
-            <ArrowLeft className="w-5 h-5 text-[#1A1A1A]" />
-          </button>
-          <div>
-            <h2 className="text-base font-black text-[#1A1A1A]">Comprehension Hub (RC, Cloze, Para Jumbles)</h2>
-            <p className="bengali-text text-xs text-gray-600 font-bold">রিডিং কমপ্রিহেনশন, ক্লোজ টেস্ট ও প্যারা জাম্বলস</p>
-          </div>
-        </div>
+      <div className="flex flex-col min-h-screen bg-[#FAF8F5] pb-24">
+        <SubNavHeader
+          title="Comprehension Hub (RC, Cloze, Para Jumbles)"
+          bengaliTitle="রিডিং কমপ্রিহেনশন, ক্লোজ টেস্ট ও প্যারা জাম্বলস"
+          onBack={() => setSubTab('main')}
+          onHome={() => setSubTab('main')}
+          lang="EN"
+          setLang={() => {}}
+        />
 
+        <div className="p-4 max-w-4xl mx-auto w-full flex flex-col gap-5">
         {COMPREHENSION_SETS.map((comp) => (
-          <div key={comp.id} className="bg-[#FFFFFF] border-2 border-[#1A1A1A] rounded-2xl p-6 shadow-sm flex flex-col gap-4">
+          <div key={comp.id} className="bg-[#FFFFFF] border-2 border-[#1A1A1A] rounded-3xl p-6 shadow-sm flex flex-col gap-4">
             <h3 className="text-base font-black text-[#1A1A1A]">{comp.title}</h3>
             <p className="bengali-text text-xs font-bold text-gray-600">{comp.bengaliTitle}</p>
             <div className="p-4 rounded-xl bg-[#FAF8F5] border-2 border-[#1A1A1A] text-xs font-medium leading-relaxed">
@@ -50,39 +52,13 @@ export const StudyBookTab: React.FC<StudyBookTabProps> = ({
             </button>
           </div>
         ))}
+        </div>
       </div>
     );
   }
 
   if (subTab === 'papers') {
-    return (
-      <div className="flex flex-col gap-5 p-4 pb-24 max-w-4xl mx-auto w-full text-left">
-        <div className="flex items-center gap-3 bg-[#FFFFFF] border-2 border-[#1A1A1A] rounded-2xl p-4 shadow-sm">
-          <button onClick={() => setSubTab('main')} className="p-2 rounded-xl bg-[#FAF8F5] border-2 border-[#1A1A1A]">
-            <ArrowLeft className="w-5 h-5 text-[#1A1A1A]" />
-          </button>
-          <div>
-            <h2 className="text-base font-black text-[#1A1A1A]">SSC (2025-26) & WBP/KP Exam Papers</h2>
-            <p className="bengali-text text-xs text-gray-600 font-bold">এসএসসি ও ডব্লিউবিপি পূর্ববর্তী বছরের অফিশিয়াল প্রশ্নপত্র</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[
-            { title: 'SSC CGL 2024 Tier-1 Official Paper', exam: 'SSC CGL', count: '100 Qs' },
-            { title: 'WBP SI 2024 Preliminary Official Paper', exam: 'WBP SI', count: '100 Qs' },
-            { title: 'SSC CHSL 2024 English PYQ Set', exam: 'SSC CHSL', count: '25 Qs' },
-            { title: 'Kolkata Police Constable 2024 Paper', exam: 'KP', count: '85 Qs' }
-          ].map((p, idx) => (
-            <div key={idx} onClick={onOpenPyqBank} className="bg-[#FFFFFF] border-2 border-[#1A1A1A] rounded-2xl p-5 shadow-sm cursor-pointer hover:bg-yellow-50 transition-colors">
-              <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-lg bg-amber-200 border border-[#1A1A1A]">{p.exam}</span>
-              <h3 className="text-sm font-black text-[#1A1A1A] mt-2">{p.title}</h3>
-              <p className="text-xs text-gray-600 mt-1">{p.count} · Complete Bilingual Solutions</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
+    return <PyqTestHub onBack={() => setSubTab('main')} lang="EN" />;
   }
 
   return (

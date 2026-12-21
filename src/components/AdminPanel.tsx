@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { CheckCircle, ArrowLeft, Lock } from 'lucide-react';
+import { CheckCircle, Lock, Upload } from 'lucide-react';
+import { SubNavHeader } from './SubNavHeader';
+import { saveToDB } from '../utils/db';
 
 interface AdminPanelProps {
   onBack: () => void;
 }
 
 export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
-  const [pin, setPin] = useState<string>('');
+  const [passwordInput, setPasswordInput] = useState<string>('');
   const [authenticated, setAuthenticated] = useState<boolean>(false);
   const [planType, setPlanType] = useState<'FREE' | 'PAID'>(() => {
     return localStorage.getItem('exam_master_plan_type') as 'FREE' | 'PAID' || 'PAID';
@@ -19,12 +21,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
   });
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
+  // PDF Publisher state
+  const [pdfTitle, setPdfTitle] = useState<string>('');
+  const [pdfCategory, setPdfCategory] = useState<string>('free');
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
+  const [pdfUploadMsg, setPdfUploadMsg] = useState<string | null>(null);
+
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pin === '9679') {
+    if (passwordInput === 'santanuadmin') {
       setAuthenticated(true);
     } else {
-      alert('Incorrect Admin PIN! Default PIN is 9679.');
+      alert('Incorrect Password! Access denied.');
     }
   };
 
@@ -37,113 +45,217 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
     setTimeout(() => setSuccessMsg(null), 3000);
   };
 
+  const handlePublishPdf = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pdfTitle || !pdfFile) {
+      alert('Please provide a title and select a PDF file (up to 50MB).');
+      return;
+    }
+    if (pdfFile.size > 50 * 1024 * 1024) {
+      alert('File size exceeds 50MB limit.');
+      return;
+    }
+
+    try {
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const blob = new Blob([reader.result as ArrayBuffer], { type: 'application/pdf' });
+        const pdfRecord = {
+          id: `pdf-${Date.now()}`,
+          title: pdfTitle,
+          category: pdfCategory, // 'free', 'paid', 'ssc-wbp', 'current-affairs'
+          size: `${(pdfFile.size / (1024 * 1024)).toFixed(1)} MB`,
+          date: new Date().toLocaleDateString(),
+          blob: blob
+        };
+        await saveToDB('pdfs', pdfRecord);
+        setPdfUploadMsg(`Successfully published "${pdfTitle}" to folder [${pdfCategory.toUpperCase()}]!`);
+        setPdfTitle('');
+        setPdfFile(null);
+        setTimeout(() => setPdfUploadMsg(null), 4000);
+      };
+      reader.readAsArrayBuffer(pdfFile);
+    } catch (err) {
+      console.error(err);
+      alert('Failed to publish PDF to IndexedDB.');
+    }
+  };
+
   if (!authenticated) {
     return (
-      <div className="flex flex-col gap-5 p-6 max-w-md mx-auto w-full text-center mt-20">
-        <div className="bg-[#FFFFFF] border-2 border-[#1E1E1E] rounded-3xl p-8 shadow-md">
-          <Lock className="w-12 h-12 mx-auto text-amber-600 mb-3" />
-          <h2 className="text-xl font-black text-[#1E1E1E]">Owner Admin Panel Login</h2>
-          <p className="bengali-text text-xs text-gray-600 font-bold mt-1">অনার অ্যাডমিন প্যানেল (পিন দিন)</p>
+      <div className="flex flex-col min-h-screen bg-[#FAF8F5] pb-24">
+        <SubNavHeader
+          title="Owner Admin Panel Login"
+          bengaliTitle="অনার অ্যাডমিন লগইন"
+          onBack={onBack}
+          onHome={onBack}
+          lang="EN"
+          setLang={() => {}}
+        />
+        <div className="flex flex-col gap-5 p-6 max-w-md mx-auto w-full text-center mt-20">
+          <div className="bg-[#FFFFFF] border-2 border-[#1A1A1A] rounded-3xl p-8 shadow-md">
+            <Lock className="w-12 h-12 mx-auto text-[#E5A93C] mb-3" />
+            <h2 className="text-xl font-black text-[#1A1A1A]">Secure Admin Panel</h2>
+            <p className="bengali-text text-xs text-gray-700 font-bold mt-1">সুরক্ষিত অ্যাডমিন প্যানেল প্রবেশ</p>
 
-          <form onSubmit={handleLogin} className="flex flex-col gap-4 mt-6">
-            <input
-              type="password"
-              placeholder="Enter Admin PIN (9679)"
-              value={pin}
-              onChange={(e) => setPin(e.target.value)}
-              className="px-4 py-3 rounded-xl bg-[#F9F8F4] border-2 border-[#1E1E1E] text-center font-mono text-lg font-bold focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="py-3 rounded-xl bg-[#1E1E1E] text-white text-xs font-bold border-2 border-[#1E1E1E]"
-            >
-              Access Admin Panel
-            </button>
-          </form>
-          <button onClick={onBack} className="mt-4 text-xs font-bold text-gray-500 hover:underline">
-            &larr; Back to App
-          </button>
+            <form onSubmit={handleLogin} className="flex flex-col gap-4 mt-6">
+              <input
+                type="password"
+                placeholder="Enter Admin Password"
+                value={passwordInput}
+                onChange={(e) => setPasswordInput(e.target.value)}
+                className="px-4 py-3 rounded-xl bg-[#FAF8F5] border-2 border-[#1A1A1A] text-center font-mono text-base font-bold focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="py-3 rounded-xl bg-[#1A1A1A] text-white text-xs font-black border-2 border-[#1A1A1A] shadow-sm hover:bg-opacity-90"
+              >
+                Access Admin Dashboard
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-6 p-4 pb-24 max-w-3xl mx-auto w-full text-left">
-      <div className="flex items-center justify-between bg-[#FFFFFF] border-2 border-[#1E1E1E] rounded-2xl p-5 shadow-sm">
-        <div className="flex items-center gap-3">
-          <button onClick={onBack} className="p-2 rounded-xl bg-[#F9F8F4] border-2 border-[#1E1E1E]">
-            <ArrowLeft className="w-5 h-5 text-[#1E1E1E]" />
-          </button>
-          <div>
-            <h2 className="text-lg font-black text-[#1E1E1E]">Owner Admin Control Panel</h2>
-            <p className="bengali-text text-xs text-gray-600 font-bold">মালিকের অ্যাডমিন কন্ট্রোল প্যানেল</p>
-          </div>
-        </div>
-        <span className="bg-emerald-100 text-emerald-900 border border-emerald-600 text-xs font-black px-3 py-1 rounded-xl">
-          Authorized Owner
-        </span>
-      </div>
+    <div className="flex flex-col min-h-screen bg-[#FAF8F5] pb-24">
+      <SubNavHeader
+        title="Owner Admin Control & PDF Publisher"
+        bengaliTitle="মালিকের অ্যাডমিন কন্ট্রোল ও পিডিএফ পাবলিশার"
+        onBack={onBack}
+        onHome={onBack}
+        lang="EN"
+        setLang={() => {}}
+      />
 
-      {successMsg && (
-        <div className="p-3 rounded-xl bg-emerald-50 border-2 border-emerald-600 text-emerald-900 text-xs font-bold flex items-center gap-2">
-          <CheckCircle className="w-4 h-4 text-emerald-600" />
-          <span>{successMsg}</span>
-        </div>
-      )}
-
-      <form onSubmit={handleSaveSettings} className="bg-[#FFFFFF] border-2 border-[#1E1E1E] rounded-2xl p-6 shadow-sm flex flex-col gap-5">
-        <div>
-          <label className="text-xs font-extrabold uppercase text-[#1E1E1E] block mb-2">Subscription Model Mode:</label>
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => setPlanType('FREE')}
-              className={`p-3 rounded-xl text-xs font-black border-2 ${planType === 'FREE' ? 'bg-[#1E1E1E] text-white border-[#1E1E1E]' : 'bg-[#F9F8F4] text-[#1E1E1E] border-gray-300'}`}
-            >
-              FREE (0 INR 1-Click Unlock)
-            </button>
-            <button
-              type="button"
-              onClick={() => setPlanType('PAID')}
-              className={`p-3 rounded-xl text-xs font-black border-2 ${planType === 'PAID' ? 'bg-[#1E1E1E] text-white border-[#1E1E1E]' : 'bg-[#F9F8F4] text-[#1E1E1E] border-gray-300'}`}
-            >
-              PAID (UPI ID + UTR Verification)
-            </button>
-          </div>
-        </div>
-
-        {planType === 'PAID' && (
-          <div>
-            <label className="text-xs font-extrabold uppercase text-[#1E1E1E] block mb-1">Owner UPI ID for Payments:</label>
-            <input
-              type="text"
-              value={upiId}
-              onChange={(e) => setUpiId(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#F9F8F4] border-2 border-[#1E1E1E] text-xs font-bold"
-            />
+      <div className="p-4 max-w-3xl mx-auto w-full flex flex-col gap-6">
+        {successMsg && (
+          <div className="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-600 text-emerald-950 text-xs font-bold flex items-center gap-2">
+            <CheckCircle className="w-4 h-4 text-emerald-600" />
+            <span>{successMsg}</span>
           </div>
         )}
 
-        <div>
-          <label className="text-xs font-extrabold uppercase text-[#1E1E1E] block mb-1">Google Gemini API Key (Global AI):</label>
-          <input
-            type="password"
-            value={geminiKey}
-            onChange={(e) => setGeminiKey(e.target.value)}
-            className="w-full px-4 py-2.5 rounded-xl bg-[#F9F8F4] border-2 border-[#1E1E1E] text-xs font-mono font-bold"
-          />
+        {/* 1. Direct Printed PDF Publisher (up to 50MB via IndexedDB) */}
+        <div className="bg-[#FFFFFF] border-2 border-[#1A1A1A] rounded-3xl p-6 shadow-sm flex flex-col gap-4">
+          <div className="flex items-center gap-3 border-b-2 border-gray-100 pb-3">
+            <div className="w-10 h-10 rounded-2xl bg-amber-200 border-2 border-[#1A1A1A] flex items-center justify-center text-amber-900 font-black">
+              <Upload className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-base font-black text-[#1A1A1A]">Direct Printed PDF Publisher (Up to 50MB)</h3>
+              <p className="bengali-text text-xs text-gray-700 font-bold">নির্দিষ্ট ফোল্ডারে পিডিএফ আপলোড ও পাবলিশ করুন</p>
+            </div>
+          </div>
+
+          <form onSubmit={handlePublishPdf} className="flex flex-col gap-4">
+            <div>
+              <label className="text-xs font-extrabold uppercase text-[#1A1A1A] block mb-1">Target Folder / Category:</label>
+              <select
+                value={pdfCategory}
+                onChange={(e) => setPdfCategory(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl bg-[#FAF8F5] border-2 border-[#1A1A1A] text-xs font-bold"
+              >
+                <option value="free">Free Notes & PDFs</option>
+                <option value="paid">Paid Premium PDFs (Locked behind UPI/UTR)</option>
+                <option value="ssc-wbp">SSC & WBP Official Question Papers</option>
+                <option value="current-affairs">Daily Current Affairs & Editorial PDFs</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="text-xs font-extrabold uppercase text-[#1A1A1A] block mb-1">PDF Title:</label>
+              <input
+                type="text"
+                placeholder="e.g. SSC CGL 2024 English Complete Notes.pdf"
+                value={pdfTitle}
+                onChange={(e) => setPdfTitle(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl bg-[#FAF8F5] border-2 border-[#1A1A1A] text-xs font-bold"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-extrabold uppercase text-[#1A1A1A] block mb-1">Select PDF File (Max 50MB):</label>
+              <input
+                type="file"
+                accept="application/pdf"
+                onChange={(e) => setPdfFile(e.target.files?.[0] || null)}
+                className="w-full px-4 py-2.5 rounded-xl bg-[#FAF8F5] border-2 border-[#1A1A1A] text-xs font-bold file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-[#1A1A1A] file:text-white"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="py-3 rounded-xl bg-[#E5A93C] text-[#1A1A1A] text-xs font-black border-2 border-[#1A1A1A] shadow-sm hover:bg-yellow-400"
+            >
+              Publish PDF to Vault &rarr;
+            </button>
+          </form>
+
+          {pdfUploadMsg && (
+            <div className="p-3 rounded-xl bg-emerald-50 border-2 border-emerald-600 text-emerald-950 text-xs font-bold flex items-center gap-2">
+              <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>{pdfUploadMsg}</span>
+            </div>
+          )}
         </div>
 
-        <div className="pt-3 border-t-2 border-gray-100 flex justify-end">
-          <button
-            type="submit"
-            className="px-6 py-3 rounded-xl bg-[#1E1E1E] text-white text-xs font-bold border-2 border-[#1E1E1E] shadow-sm"
-          >
-            Save Owner Settings &rarr;
-          </button>
-        </div>
-      </form>
+        {/* 2. General Settings & UPI/UTR Config */}
+        <form onSubmit={handleSaveSettings} className="bg-[#FFFFFF] border-2 border-[#1A1A1A] rounded-3xl p-6 shadow-sm flex flex-col gap-5">
+          <div>
+            <label className="text-xs font-extrabold uppercase text-[#1A1A1A] block mb-2">Subscription Model Mode:</label>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setPlanType('FREE')}
+                className={`p-3 rounded-xl text-xs font-black border-2 ${planType === 'FREE' ? 'bg-[#1A1A1A] text-white border-[#1A1A1A]' : 'bg-[#FAF8F5] text-[#1A1A1A] border-gray-300'}`}
+              >
+                FREE (0 INR 1-Click Unlock)
+              </button>
+              <button
+                type="button"
+                onClick={() => setPlanType('PAID')}
+                className={`p-3 rounded-xl text-xs font-black border-2 ${planType === 'PAID' ? 'bg-[#1A1A1A] text-white border-[#1A1A1A]' : 'bg-[#FAF8F5] text-[#1A1A1A] border-gray-300'}`}
+              >
+                PAID (UPI ID + UTR Verification)
+              </button>
+            </div>
+          </div>
+
+          {planType === 'PAID' && (
+            <div>
+              <label className="text-xs font-extrabold uppercase text-[#1A1A1A] block mb-1">Owner UPI ID for Payments:</label>
+              <input
+                type="text"
+                value={upiId}
+                onChange={(e) => setUpiId(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl bg-[#FAF8F5] border-2 border-[#1A1A1A] text-xs font-bold"
+              />
+            </div>
+          )}
+
+          <div>
+            <label className="text-xs font-extrabold uppercase text-[#1A1A1A] block mb-1">Google Gemini API Key (Global AI):</label>
+            <input
+              type="password"
+              value={geminiKey}
+              onChange={(e) => setGeminiKey(e.target.value)}
+              className="w-full px-4 py-2.5 rounded-xl bg-[#FAF8F5] border-2 border-[#1A1A1A] text-xs font-mono font-bold"
+            />
+          </div>
+
+          <div className="pt-3 border-t-2 border-gray-100 flex justify-end">
+            <button
+              type="submit"
+              className="px-6 py-3 rounded-xl bg-[#1A1A1A] text-white text-xs font-bold border-2 border-[#1A1A1A] shadow-sm"
+            >
+              Save Owner Settings &rarr;
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 };
