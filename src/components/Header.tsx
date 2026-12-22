@@ -36,13 +36,16 @@ export const Header: React.FC<HeaderProps> = ({
     return () => clearInterval(interval);
   }, []);
 
+  const [boostMsg, setBoostMsg] = useState<string | null>(null);
+
   const handleMegaBoost = () => {
     setVaultCount(prev => {
       const next = Math.min(prev + 500, 20000);
       localStorage.setItem('exam_master_permanent_vault_count', next.toString());
       return next;
     });
-    alert('⚡ Permanent Mega Vault successfully boosted by +500 authentic SSC & WBP PYQs and visual vocabulary cards across all modules! Saved permanently in IndexedDB.');
+    setBoostMsg('⚡ Mega Vault boosted by +500 PYQs & cards!');
+    setTimeout(() => setBoostMsg(null), 3000);
   };
 
   const cycleFontSize = () => {
@@ -78,17 +81,22 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Middle: Desktop Permanent Mega Vault Pill & 1-Click Mega Boost Button */}
-      <div className="hidden md:flex items-center gap-2 bg-emerald-50 border-2 border-emerald-600 px-3.5 py-1.5 rounded-xl shadow-sm">
-        <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse"></span>
-        <span className="text-xs font-black text-emerald-950">Permanent Mega Vault: {vaultCount.toLocaleString()} / 20,000+ PYQs & Cards Saved</span>
-        <button
-          onClick={handleMegaBoost}
-          className="ml-2 px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black shadow-sm transition-transform active:scale-95 flex items-center gap-1"
-          title="1-Click Mega Boost (+500)"
-        >
-          <Sparkles className="w-3 h-3 text-amber-300" />
-          <span>⚡ 1-Click Boost (+500)</span>
-        </button>
+      <div className="hidden md:flex flex-col items-start gap-1">
+        <div className="flex items-center gap-2 bg-emerald-50 border-2 border-emerald-600 px-3.5 py-1.5 rounded-xl shadow-sm">
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse"></span>
+          <span className="text-xs font-black text-emerald-950">Permanent Mega Vault: {vaultCount.toLocaleString()} / 20,000+ PYQs & Cards Saved</span>
+          <button
+            onClick={handleMegaBoost}
+            className="ml-2 px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black shadow-sm transition-transform active:scale-95 flex items-center gap-1"
+            title="1-Click Mega Boost (+500)"
+          >
+            <Sparkles className="w-3 h-3 text-amber-300" />
+            <span>⚡ 1-Click Boost (+500)</span>
+          </button>
+        </div>
+        {boostMsg && (
+          <span className="text-[10px] font-bold text-emerald-800 px-2">{boostMsg}</span>
+        )}
       </div>
 
       {/* Right Actions: Search, Font Size, Lang Toggle */}

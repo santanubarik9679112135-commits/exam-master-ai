@@ -20,6 +20,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
     return localStorage.getItem('exam_master_gemini_key') || '';
   });
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [loginError, setLoginError] = useState<string | null>(null);
 
   // PDF Publisher state
   const [pdfTitle, setPdfTitle] = useState<string>('');
@@ -31,8 +32,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
     e.preventDefault();
     if (passwordInput === 'santanuadmin') {
       setAuthenticated(true);
+      setLoginError(null);
     } else {
-      alert('Incorrect Password! Access denied.');
+      setLoginError('Incorrect Password! Access denied.');
     }
   };
 
@@ -48,11 +50,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
   const handlePublishPdf = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!pdfTitle || !pdfFile) {
-      alert('Please provide a title and select a PDF file (up to 50MB).');
+      setPdfUploadMsg('Please provide a title and select a PDF file (up to 50MB).');
       return;
     }
     if (pdfFile.size > 50 * 1024 * 1024) {
-      alert('File size exceeds 50MB limit.');
+      setPdfUploadMsg('File size exceeds 50MB limit.');
       return;
     }
 
@@ -77,7 +79,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
       reader.readAsArrayBuffer(pdfFile);
     } catch (err) {
       console.error(err);
-      alert('Failed to publish PDF to IndexedDB.');
+      setPdfUploadMsg('Failed to publish PDF to IndexedDB.');
     }
   };
 
@@ -113,6 +115,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
                 Access Admin Dashboard
               </button>
             </form>
+            {loginError && (
+              <p className="mt-3 text-xs font-bold text-rose-600">{loginError}</p>
+            )}
           </div>
         </div>
       </div>

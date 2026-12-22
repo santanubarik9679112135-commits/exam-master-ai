@@ -11,6 +11,7 @@ import { EditorialRoom } from './components/EditorialRoom';
 import { PdfToolsHub } from './components/PdfToolsHub';
 import { AdminPanel } from './components/AdminPanel';
 import type { TabType } from './types';
+import { cleanSyntheticPlaceholders } from './utils/db';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabType>('home');
@@ -32,6 +33,7 @@ export function App() {
   });
 
   useEffect(() => {
+    cleanSyntheticPlaceholders();
     if (window.location.pathname === '/admin') {
       setShowAdmin(true);
     }

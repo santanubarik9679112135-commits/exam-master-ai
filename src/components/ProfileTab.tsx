@@ -24,6 +24,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   const [savedKeyMsg, setSavedKeyMsg] = useState<boolean>(false);
   const [downloadingOffline, setDownloadingOffline] = useState<boolean>(false);
   const [offlineMsg, setOfflineMsg] = useState<string | null>(null);
+  const [redeemMsg, setRedeemMsg] = useState<string | null>(null);
 
   const handleSaveApiKey = (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,17 +38,17 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
     if (redeemCode.toUpperCase() === 'EXAMMASTERPRO' || redeemCode.toUpperCase() === 'WBP2026') {
       localStorage.setItem('exam_master_pro', 'Active PRO (365 Days)');
       setProStatus('Active PRO (365 Days)');
-      alert('Promo code successfully redeemed! PRO membership activated.');
+      setRedeemMsg('Promo code successfully redeemed! PRO membership activated.');
     } else {
-      alert('Invalid redeem code. Try EXAMMASTERPRO');
+      setRedeemMsg('Invalid redeem code. Try EXAMMASTERPRO');
     }
+    setTimeout(() => setRedeemMsg(null), 3000);
   };
 
   const handleDownloadOfflinePack = async () => {
     setDownloadingOffline(true);
     setOfflineMsg(null);
     try {
-      // Bulk save questions to IndexedDB
       await saveToDB('questions', INITIAL_QUESTIONS);
       setTimeout(() => {
         setDownloadingOffline(false);
@@ -68,7 +69,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   return (
     <div className="flex flex-col gap-6 p-4 pb-24 max-w-2xl mx-auto w-full text-left">
       
-      {/* Prominent Admin Panel Button Banner */}
+      {/* Prominent Admin Panel Button Banner (Zero password clues) */}
       <div className="bg-[#1E1E1E] border-2 border-amber-400 rounded-2xl p-4 shadow-md flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-amber-400 text-[#1E1E1E] flex items-center justify-center font-black">
@@ -76,14 +77,14 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           </div>
           <div>
             <h3 className="text-sm font-black text-white">Owner Admin Panel</h3>
-            <p className="bengali-text text-[11px] text-amber-300 font-bold">অ্যাডমিন কন্ট্রোল প্যানেল (পিন: 9679)</p>
+            <p className="bengali-text text-[11px] text-amber-300 font-bold">অ্যাডমিন কন্ট্রোল প্যানেল</p>
           </div>
         </div>
         <button
           onClick={onOpenAdmin}
           className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#1E1E1E] text-xs font-black border-2 border-amber-400 shadow-sm transition-all"
         >
-          Open Admin (PIN 9679) &rarr;
+          Open Admin &rarr;
         </button>
       </div>
 
@@ -190,6 +191,12 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             Redeem
           </button>
         </form>
+
+        {redeemMsg && (
+          <div className="p-3 rounded-xl bg-amber-100 border border-amber-600 text-amber-950 text-xs font-bold">
+            {redeemMsg}
+          </div>
+        )}
       </div>
 
       {/* Gemini API Key Configuration */}
