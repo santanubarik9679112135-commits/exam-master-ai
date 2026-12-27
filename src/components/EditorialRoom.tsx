@@ -4,7 +4,6 @@ import {
 } from 'lucide-react';
 import { SubNavHeader } from './SubNavHeader';
 import { callGeminiWithAutoHeal } from '../utils/geminiRouter';
-import { PDFDocument, rgb } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 
 // Set worker for pdfjs-dist
@@ -35,7 +34,8 @@ export const EditorialRoom: React.FC<EditorialRoomProps> = ({ onBack }) => {
   // Real Multi-Page PDF Extractor & Brills Express state
   const [uploadedPdfName, setUploadedPdfName] = useState<string | null>(null);
   const [totalPages, setTotalPages] = useState<number>(0);
-  const [selectedPage, setSelectedPage] = useState<string>('All');
+  const [selectedPage, setSelectedPage] = useState<string>('Page 1');
+  const [extractedPagesMap, setExtractedPagesMap] = useState<{ [pageNo: number]: string }>({});
   const [extractedPdfText, setExtractedPdfText] = useState<string>('');
   const [analyzingPdf, setAnalyzingPdf] = useState<boolean>(false);
   const [customQuery, setCustomQuery] = useState<string>('');
@@ -98,13 +98,16 @@ export const EditorialRoom: React.FC<EditorialRoomProps> = ({ onBack }) => {
       setTotalPages(pdfDoc.numPages);
 
       let fullText = '';
+      const pagesMap: { [pageNo: number]: string } = {};
       for (let i = 1; i <= pdfDoc.numPages; i++) {
         const page = await pdfDoc.getPage(i);
         const textContent = await page.getTextContent();
         const pageStr = textContent.items.map((item: any) => item.str).join(' ');
+        pagesMap[i] = pageStr;
         fullText += `--- Page ${i} ---\n` + pageStr + '\n\n';
       }
 
+      setExtractedPagesMap(pagesMap);
       setExtractedPdfText(fullText);
       await processNewspaperContent(fullText, 'All Pages');
     } catch (err) {
@@ -190,55 +193,16 @@ Return a strictly valid JSON array of articles in this exact format, with ZERO h
     await processNewspaperContent(extractedPdfText || customQuery, selectedPage, customQuery);
   };
 
-  const handleExportBilingualNewspaperPdf = async () => {
+  const handleExportBilingualNewspaperPdf = () => {
     if (!newspaperArticles || newspaperArticles.length === 0) {
       setEditorialMsg('No newspaper articles available to export.');
       setTimeout(() => setEditorialMsg(null), 3000);
       return;
     }
-
-    try {
-      const pdfDoc = await PDFDocument.create();
-      const page = pdfDoc.addPage([595.28, 841.89]); // A4
-      const { height } = page.getSize();
-      
-      let y = height - 50;
-      page.drawText('EXAMMASTER BILINGUAL EXPRESS', { x: 50, y, size: 18, color: rgb(0.1, 0.1, 0.1) });
-      y -= 18;
-      page.drawText(`English & Bengali Newspaper Edition · ${todayDateStr}`, { x: 50, y, size: 10, color: rgb(0.3, 0.3, 0.3) });
-      y -= 25;
-
-      for (const article of newspaperArticles) {
-        if (y < 150) break;
-        page.drawText(article.titleEn, { x: 50, y, size: 12, color: rgb(0.05, 0.05, 0.05) });
-        y -= 14;
-        page.drawText(article.titleBn, { x: 50, y, size: 11, color: rgb(0.1, 0.4, 0.2) });
-        y -= 20;
-
-        for (const p of article.paragraphs) {
-          if (y < 100) break;
-          page.drawText(`EN: ${p.en.substring(0, 95)}...`, { x: 50, y, size: 9, color: rgb(0.2, 0.2, 0.2) });
-          y -= 12;
-          page.drawText(`BN: ${p.bn.substring(0, 95)}...`, { x: 50, y, size: 9, color: rgb(0.1, 0.3, 0.1) });
-          y -= 16;
-        }
-        y -= 10;
-      }
-
-      const pdfBytes = await pdfDoc.save();
-      const blob = new Blob([pdfBytes as unknown as BlobPart], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `ExamMaster_Bilingual_Newspaper_${todayDateStr}.pdf`;
-      a.click();
-      setEditorialMsg('Bilingual Newspaper PDF downloaded successfully!');
-      setTimeout(() => setEditorialMsg(null), 3000);
-    } catch (e) {
-      console.error(e);
-      setEditorialMsg('Failed to generate bilingual PDF.');
-      setTimeout(() => setEditorialMsg(null), 3000);
-    }
+    // Use browser print-to-PDF with clean Unicode Bengali rendering so WinAnsi encoding errors never happen
+    window.print();
+    setEditorialMsg('Opening browser print-to-PDF with clean Unicode Bengali rendering...');
+    setTimeout(() => setEditorialMsg(null), 3000);
   };
 
   const handleSolveDoubt = async () => {
@@ -393,9 +357,13 @@ Return a strictly valid JSON array of articles in this exact format, with ZERO h
                   <select
                     value={selectedPage}
                     onChange={(e) => {
-                      setSelectedPage(e.target.value);
+                      const pageVal = e.target.value;
+                      setSelectedPage(pageVal);
                       if (extractedPdfText) {
-                        processNewspaperContent(extractedPdfText, e.target.value, customQuery);
+                        const pageMatch = pageVal.match(/Page (\d+)/);
+                        const pageNum = pageMatch ? parseInt(pageMatch[1], 10) : null;
+                        const textToProcess = (pageNum && extractedPagesMap[pageNum]) ? extractedPagesMap[pageNum] : extractedPdfText;
+                        processNewspaperContent(textToProcess, pageVal, customQuery);
                       }
                     }}
                     className="w-full px-3 py-3 rounded-xl bg-white border-2 border-[#1A1A1A] text-xs font-black"

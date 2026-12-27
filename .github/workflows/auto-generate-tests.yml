@@ -5,9 +5,14 @@ on:
     - cron: '0 2 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   generate-tests:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -17,6 +22,11 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Configure Git User
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
       - name: Run Auto-Generator Script
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -24,8 +34,11 @@ jobs:
 
       - name: Commit and push generated tests
         run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          git add public/data/generated-tests.json
-          git commit -m "chore: auto-generate daily genuine shift tests via Gemini AI" || echo "No changes to commit"
-          git push
+          if [ -f public/data/generated-tests.json ]; then
+            git add public/data/generated-tests.json
+            git commit -m "chore: auto-generate daily genuine shift tests via Gemini AI" || echo "No changes to commit"
+            git push || echo "Push skipped"
+          else
+            echo "No generated tests file to commit"
+          fi
+

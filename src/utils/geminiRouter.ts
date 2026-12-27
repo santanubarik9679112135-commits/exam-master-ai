@@ -1,8 +1,8 @@
 const GEMINI_MODELS = [
-  "gemini-2.5-flash-lite",
-  "gemini-3.5-flash-lite",
   "gemini-2.5-flash",
-  "gemini-2.0-flash"
+  "gemini-2.5-flash-lite",
+  "gemini-2.0-flash",
+  "gemini-1.5-flash"
 ];
 
 let currentModelIndex = 0;
@@ -31,7 +31,9 @@ export const getCheckpoint = (): CheckpointData | null => {
 };
 
 export async function callGeminiWithAutoHeal(prompt: string, apiKey: string): Promise<any> {
-  let lastError = null;
+  let lastError: any = null;
+  let isRateLimited = false;
+
   for (let attempt = 0; attempt < GEMINI_MODELS.length; attempt++) {
     const model = GEMINI_MODELS[currentModelIndex];
     try {
@@ -41,15 +43,28 @@ export async function callGeminiWithAutoHeal(prompt: string, apiKey: string): Pr
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
       });
       if (!res.ok) {
-        throw new Error(`Model ${model} returned status ${res.status}`);
+        if (res.status === 429) {
+          isRateLimited = true;
+        }
+        const errText = await res.text().catch(() => '');
+        throw new Error(`Model ${model} returned status ${res.status}: ${errText}`);
       }
       const data = await res.json();
       return data;
-    } catch (err) {
+    } catch (err: any) {
       lastError = err;
+      if (err?.message?.includes('429') || err?.message?.includes('RESOURCE_EXHAUSTED')) {
+        isRateLimited = true;
+      }
       // Instant failover to next model route on 429 or network blip
       currentModelIndex = (currentModelIndex + 1) % GEMINI_MODELS.length;
     }
+  }
+
+  if (isRateLimited) {
+    const rateLimitError: any = new Error("GEMINI_RATE_LIMIT_429");
+    rateLimitError.status = 429;
+    throw rateLimitError;
   }
   throw lastError || new Error("All Gemini model routes failed or hit rate limits.");
 }
